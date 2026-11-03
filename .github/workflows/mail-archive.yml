@@ -2,8 +2,11 @@ name: Mail-Archiv
 
 on:
   schedule:
-    # Alle 6 Stunden (UTC). GitHub kann geplante Laeufe um einige Minuten verzoegern.
-    - cron: "0 */6 * * *"
+    # Einmal taeglich, 03:17 UTC (04:17 Winterzeit / 05:17 Sommerzeit).
+    # Krumme Minute mit Absicht: zur vollen Stunde stauen sich bei GitHub die
+    # Cronjobs. GitHub startet verzoegert und laesst bei Last Termine ausfallen,
+    # die Startzeit schwankt also um mehrere Stunden.
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 # Der Job liest nur den eigenen Quellcode aus — mehr Rechte braucht er nicht.
@@ -71,9 +74,12 @@ jobs:
           IMAP_PORT: ${{ secrets.IMAP_PORT || '993' }}
           IMAP_USER: ${{ secrets[matrix.postfach.user_secret] }}
           IMAP_PASS: ${{ secrets[matrix.postfach.pass_secret] }}
-          # Posteingang, Gesendetes, Papierkorb und Archiv. Nicht vorhandene
-          # Ordner ueberspringt das Script mit einer Warnung.
-          IMAP_FOLDERS: ${{ secrets.IMAP_FOLDERS || 'INBOX,INBOX.Sent,INBOX.Trash,INBOX.Archive' }}
+          # Alle Ordner, die auf dem Server existieren (Stand November 2026:
+          # INBOX, Sent, Trash, Junk, Drafts, Notes) plus Archive fuer den Fall,
+          # dass es spaeter angelegt wird. Junk und Drafts fehlten bis hierher —
+          # eine faelschlich als Spam einsortierte Mail landete damit nie im
+          # Archiv. Nicht vorhandene Ordner ueberspringt das Script mit Warnung.
+          IMAP_FOLDERS: ${{ secrets.IMAP_FOLDERS || 'INBOX,INBOX.Sent,INBOX.Trash,INBOX.Archive,INBOX.Junk,INBOX.Drafts,INBOX.Notes' }}
           DRIVE_ROOT_ID: ${{ secrets.DRIVE_ROOT_ID }}
           # Jedes weitere Postfach bekommt einen eigenen Zweig, benannt nach
           # seiner Adresse — inklusive eigener Zustandsdatei.
