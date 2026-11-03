@@ -2,11 +2,12 @@ name: Mail-Archiv
 
 on:
   schedule:
-    # Einmal taeglich, 03:17 UTC (04:17 Winterzeit / 05:17 Sommerzeit).
+    # Zweimal taeglich, 05:17 und 19:17 UTC — morgens vor und abends nach dem
+    # Arbeitstag (Winterzeit 06:17/20:17, Sommerzeit 07:17/21:17).
     # Krumme Minute mit Absicht: zur vollen Stunde stauen sich bei GitHub die
     # Cronjobs. GitHub startet verzoegert und laesst bei Last Termine ausfallen,
     # die Startzeit schwankt also um mehrere Stunden.
-    - cron: "17 3 * * *"
+    - cron: "17 5,19 * * *"
   workflow_dispatch:
 
 # Der Job liest nur den eigenen Quellcode aus — mehr Rechte braucht er nicht.
